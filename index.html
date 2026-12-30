@@ -655,7 +655,7 @@ function stepSlabs(dt){for(let i=slabs.length;i--;){const a=slabs[i],p=a.q.posit
 /* 對一般房子出力 f：1=踩，2=左右手、甩尾、中吼，3=重擊、滾壓、跳踩、爆炸 */
 /* 連擊：2.4 秒內接著打就累加；怒氣滿了暴怒 10 秒 */
 let cmb=0,cmbT=0,best=0,rages=0,idleT=0;const seen={};
-function pop(w,size,y=22,rot=-6,ms=1000){const b=document.createElement('b');b.textContent=w;b.style.cssText=`left:50%;translate:-50% 0;white-space:nowrap;top:${y}%;font-weight:900;font-size:${Math.min(innerWidth*.74/[...w].length,innerHeight*.3,size)}px;color:#fff;rotate:${rot}deg`;$('#cries').append(b);b.style.animationDuration=ms+'ms';setTimeout(()=>b.remove(),ms)}
+function pop(w,size,y=22,rot=-6,ms=1000,cls=''){const b=document.createElement('b');b.className=cls;b.textContent=w;b.style.cssText=`left:50%;translate:-50% 0;white-space:nowrap;top:${y}%;font-weight:900;font-size:${Math.min(innerWidth*.74/[...w].length,innerHeight*.3,size)}px;color:#fff;rotate:${rot}deg`;$('#cries').append(b);b.style.animationDuration=ms+'ms';setTimeout(()=>b.remove(),ms)}
 function combo(){
   if(!inGame())return;cmb++;cmbT=2.4;best=Math.max(best,cmb);
   if(cmb>2){const e=$('#cmb');e.firstElementChild.textContent=cmb;e.style.fontSize=Math.min(104,50+cmb*.7)+'px';e.style.color=cmb>=50?'#ff8a1f':cmb>=20?'#ffd21f':'#fff';e.className='on';void e.offsetWidth;e.className='on pop'}
@@ -702,15 +702,15 @@ function stepToss(dt){
     if(tw||(inn&&p.y<2)||p.y<-40){scene.remove(a.q);tossed.splice(i,1);if(p.y>-30){if(tw)hitTower(tw,2,a.d);explode(p.x,Math.max(1,p.y*.6),p.z,a.k==7?2.6:1.6,'#ff5a1f');knock(p.x,p.z,6,3,a.d,COL[R()*6|0])}}}
 }
 /* 招式喊話：玩家自己設定，出某一招就跳字 */
-const TRIG=[['c2','連打第二下'],['s','重擊'],['j','特技'],['t','掃一圈'],['r','大吼'],['m','暴怒']],WDEF=[{t:'當我白癡啊！',k:'c2'},{t:'怎麼不去吃大便',k:'s'}];
-let words=null,callT=-9;try{words=JSON.parse(localStorage.getItem('stomp-words'))}catch(e){}
+const TRIG=[['c2','連打第二下'],['s','重擊'],['j','特技'],['t','掃一圈'],['r','大吼'],['m','暴怒']],WDEF=[{t:'當我白癡啊！',k:'c2'},{t:'怎麼不去吃大便',k:'j'},{t:'去死吧～',k:'s'}];
+let words=null,callT=-9,callK='';try{words=JSON.parse(localStorage.getItem('stomp-words'))}catch(e){}
 if(saved&&Array.isArray(saved.words))words=saved.words;
 words=(Array.isArray(words)?words:WDEF).filter(w=>w&&typeof w.t=='string'&&TRIG.some(t=>t[0]==w.k)).slice(0,10).map(w=>({t:w.t.slice(0,12),k:w.k}));
-const EDEF=['都過去了～','「{煩惱}」？沒聽過～','這城市，誰弄的？不知道啊','好啦，去吃飯～'];
+const EDEF=['都過去了～','「{煩惱}」？沒聽過～','哈哈哈哈～～','乖，去吃飯～'];
 let ends=null;try{ends=JSON.parse(localStorage.getItem('stomp-ends'))}catch(e){}
 if(saved&&Array.isArray(saved.ends))ends=saved.ends;
 ends=(Array.isArray(ends)&&ends.length?ends:EDEF).filter(t=>typeof t=='string').slice(0,7).map(t=>t.slice(0,24));
-function callout(k){const c=words.filter(w=>w.k==k&&w.t);if(!c.length||time-callT<.45)return;callT=time;pop(c[R()*c.length|0].t,120,42+rnd(-4,4),rnd(-8,8),1700)}
+function callout(k){const c=words.filter(w=>w.k==k&&w.t);if(!c.length||(k==callK&&time-callT<.45))return;callT=time;callK=k;document.querySelectorAll('#cries .co').forEach(e=>e.remove());pop(c[R()*c.length|0].t,120,42+rnd(-4,4),rnd(-8,8),1700,'co')}
 const hurt=[];
 function smack(o,f,col,dir){
   if(!o.alive)return;
