@@ -2,14 +2,25 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>踩平煩惱</title>
 <meta name="claude:search" content="紓壓小遊戲：把煩惱寫成大樓招牌，選一隻巨獸（會抓東西丟的台灣黑熊、會滾成球的鋼甲穿山甲或大象），還能自訂出招時跳出來的字和結尾的話，在黑白城市裡踩房子、左右手揮擊、甩尾、引爆瓦斯槽、長按大吼，每踩爛一棟就噴出顏色，最後碎塊飄上夜空、慢慢呼吸收尾。3D kaiju city smashing stress relief game, black and white ink city that bursts into colour, touch and keyboard.">
+<meta name="description" content="把煩的事蓋成大樓，變成巨獸一棟一棟踩爛。手機、電腦打開就能玩，免費。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://denny24mliu.github.io/stomp/">
+<meta property="og:title" content="踩平煩惱｜紓壓小遊戲">
+<meta property="og:description" content="把煩的事蓋成大樓，變成巨獸一棟一棟踩爛。手機、電腦打開就能玩，免費。">
+<meta property="og:image" content="https://denny24mliu.github.io/stomp/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap">
 <style>
 :root{--paper:#f3f2ec;--ink:#141416;--red:#ff2d3f;--grey:#6a6a68}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:pan-x pan-y}
+body.play,body.play *{touch-action:none}
 body{margin:0;color-scheme:light;background:var(--paper);color:var(--ink);font:500 16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
@@ -889,6 +900,12 @@ for(const a in BTN)$(BTN[a]).addEventListener('pointerdown',e=>{e.preventDefault
 const AK={KeyK:'L',KeyQ:'L',KeyL:'R',KeyE:'R',KeyI:'T',KeyR:'T'};
 addEventListener('contextmenu',e=>{if(mode!='menu')e.preventDefault()});
 const inGame=()=>mode=='play'||mode=='last';
+/* 手機連點、雙指同時按時不要放大頁面（iPhone 不理會 viewport 設定，要自己擋） */
+{const stop=e=>{if(e.cancelable)e.preventDefault()},np={passive:false},free=e=>e.target.closest&&e.target.closest('button:not(.act),input,label,form,#end');
+for(const n of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(n,stop,np);
+document.addEventListener('touchstart',e=>{if(e.touches.length>1||(mode!='menu'&&!free(e)))stop(e)},np);
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(mode!='menu'&&!free(e)))stop(e)},np);
+let lastEnd=0;document.addEventListener('touchend',e=>{const n=Date.now(),quick=n-lastEnd<350;lastEnd=n;if(mode!='menu'&&!free(e))stop(e);else if(quick&&!free(e))stop(e)},np)}
 addEventListener('keydown',e=>{if(!inGame())return;keys[e.code]=1;if(/^(Space|Arrow)/.test(e.code))e.preventDefault();if(e.repeat)return;if(e.code=='Space')roarStart();if(e.code=='KeyJ')jump();if(AK[e.code]&&!e.metaKey&&!e.ctrlKey)attack(AK[e.code])});
 addEventListener('keyup',e=>{keys[e.code]=0;if(e.code=='Space'){if(inGame())e.preventDefault();roarEnd()}});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=0;roarEnd()});
@@ -916,7 +933,7 @@ function nightfall(dt){
     if(h&&time>(t.fk||0)){t.fk=time+rnd(.12,.8);t.dim=!t.dim;if(R()<.3)burst(t.x+rnd(-3,3),t.fl.length*FH,t.z+3.5,5,7,['#ffffff','#ffb52e','#ff8a1f'],.2)}t.sm.color.set(!power?'#1a1a1c':h&&t.dim?'#6a6a6a':'#ffffff')}
 }
 function step(dt,raw){
-  time+=dt;nightfall(dt);mood(dt,raw);stepToss(dt);
+  time+=dt;nightfall(dt);{const p=mode!='menu'&&mode!='calm';if(document.body.classList.contains('play')!==p)document.body.classList.toggle('play',p)}mood(dt,raw);stepToss(dt);
   stepAttack(dt);
   /* 移動 */
   let mx=0,mz=0;
