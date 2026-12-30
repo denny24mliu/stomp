@@ -68,6 +68,7 @@ small{font-size:13px;color:#b9b9bd;display:block;margin-top:8px}
   <form id="f" autocomplete="off">
     <div class="tabs" role="tablist"><button type="button" role="tab" id="tb1" aria-selected="true">煩惱</button><button type="button" role="tab" id="tb2" aria-selected="false">招式喊話</button><button type="button" role="tab" id="tb3" aria-selected="false">結尾的話</button></div>
     <p id="hint">改成你煩的事。越煩，樓越高。</p>
+    <p id="land">手機橫著拿，看得更寬、更好打</p>
     <div id="rows"></div>
     <div id="wrows" hidden></div>
     <div id="erows" hidden></div>
@@ -109,6 +110,28 @@ small{font-size:13px;color:#b9b9bd;display:block;margin-top:8px}
 #hud .act.hit,#hud .act.call{opacity:1;transition:none}
 #roar.call{animation:call 1s ease-in-out infinite}
 @keyframes call{50%{box-shadow:0 0 0 14px #ff5a1f88;scale:1.07}}
+#mv{position:absolute;left:28px;bottom:calc(34px + env(safe-area-inset-bottom,0px));text-align:center;font-weight:900;font-size:17px;transition:opacity .5s;opacity:0}
+#mv.on{opacity:1}
+#mv span{display:block;width:max-content;margin:12px auto 0;background:var(--ink);color:#fff;border:2px solid #fff;border-radius:4px;padding:3px 12px}
+#mv .keys{display:grid;grid-template-columns:repeat(3,54px);gap:6px;justify-content:center}
+#mv kbd{height:54px;display:grid;place-items:center;font:900 24px/1 "Noto Sans TC",sans-serif;background:#fff;border:3px solid var(--ink);border-bottom-width:7px;border-radius:8px;animation:key 2.4s infinite}
+#mv kbd:first-child{grid-column:2}#mv kbd:nth-child(2){grid-column:1;animation-delay:.6s}#mv kbd:nth-child(3){animation-delay:1.2s}#mv kbd:nth-child(4){animation-delay:1.8s}
+@keyframes key{0%,22%{background:#ffc400;translate:0 3px}30%,100%{background:#fff;translate:0 0}}
+#mv .drag{display:none;position:relative;width:128px;height:128px;margin:auto;border:4px solid var(--ink);border-radius:50%;background:#ffffffa6}
+#mv .drag i{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--ink);border:4px solid #ffc400;animation:drag 3.2s ease-in-out infinite}
+@keyframes drag{0%,100%{translate:0 0}20%{translate:0 -40px}45%{translate:40px 0}70%{translate:0 40px}88%{translate:-40px 0}}
+@media(pointer:coarse){#mv .keys{display:none}#mv .drag{display:block}}
+#fin{position:absolute;left:0;right:0;top:25%;text-align:center;color:#fff;font-weight:900;line-height:1.1}
+#fin *{-webkit-text-stroke:.17em var(--ink);paint-order:stroke fill}
+#fin small{display:block;color:#fff;margin-top:0;font-size:clamp(22px,5.6vw,34px);margin-bottom:8px}
+#fin b{display:block;font-size:clamp(50px,14.5vw,104px);animation:fin .9s ease-in-out infinite}
+#fin.now b{color:#ff5a1f;animation-duration:.18s}
+@keyframes fin{50%{scale:1.07}}
+#hud.last .sm,#hud.last #ptr{opacity:.12!important}
+#hud.last #tip,#hud.last #cmb{opacity:0!important}
+#hud.last #roar{scale:1.22;transform-origin:100% 100%}
+#land{display:none;font-size:14px;color:#ffd21f}
+@media(pointer:coarse) and (orientation:portrait){#land{display:block}}
 #nums{display:flex;gap:18px;margin:0 0 14px;padding:0;list-style:none}
 #nums b{display:block;font-weight:900;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
 #nums li{font-size:14px}
@@ -141,6 +164,8 @@ small{font-size:13px;color:#b9b9bd;display:block;margin-top:8px}
   <div id="cmb" aria-hidden="true"><b></b><small>連</small></div>
   <div id="ptr" hidden><i>➜</i><span></span></div>
   <div id="tip" role="status"></div>
+  <div id="mv" aria-hidden="true"><div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div class="drag"><i></i></div><span></span></div>
+  <div id="fin" role="status" hidden><small></small><b></b></div>
   <div id="stick" hidden><b></b></div>
   <button class="act sm" id="jump" type="button" style="--x:136px;--y:18px"><span></span><kbd>J</kbd></button>
   <button class="act sm" id="aL" type="button" style="--x:128px;--y:92px"><span></span><kbd>K</kbd></button>
@@ -184,11 +209,13 @@ small{font-size:13px;color:#b9b9bd;display:block;margin-top:8px}
 @media (max-height:480px) and (orientation:landscape){
 #start{flex-direction:row-reverse;padding:10px calc(14px + env(safe-area-inset-right,0px)) 10px calc(14px + env(safe-area-inset-left,0px))}
 #start h1{font-size:44px}
-#start form{width:min(50vw,400px);max-height:100%;padding:12px 12px 0}
+#start form{width:min(50vw,400px);max-height:100%;padding:12px 12px 0;display:flex;flex-direction:column}
+#start form>*{order:2;flex:none}#start form .tabs{order:0}#start form #pk1{order:1}#start form .go{order:3}
 #start form p{margin-bottom:4px}.tabs button{height:36px}.row{margin-bottom:6px}.row input,.row button{height:42px}.tools{margin-bottom:2px}
 .go{position:sticky;bottom:0;height:50px;box-shadow:0 0 0 12px var(--ink);margin-bottom:12px}
 #list{font-size:14px}#cnt b{font-size:28px;display:block}
 #cmb{right:150px;top:18px;zoom:.72}
+#mv{left:44px;bottom:22px;zoom:.82}#fin{top:9%;right:150px}#fin b{font-size:64px}
 #tip{top:14px;max-width:38vw;font-size:16px}
 #calm{padding:10px calc(14px + env(safe-area-inset-right,0px)) 10px calc(14px + env(safe-area-inset-left,0px));flex-direction:row;align-items:flex-end}
 #breath{align-self:center;margin-left:4vw}
@@ -607,7 +634,7 @@ const kick=p=>{if(!calmMotion){kickT=1.7;kickP=p}};
 let mode='menu',B,shake=0,slow=0,count=0,charge=-1,tipT=0,calmT=0,breathI=-1,time=0,dizzy=0;
 const keys={},stick={id:null,x:0,y:0,dx:0,dy:0};
 function applyTheme(){COL=TH.cols;PAPER.set(TH.paper);cityMat.color.set(TH.base);inkMat.color.set(TH.ink);slab.material.color.set(TH.ink);tiles.forEach(t=>t.m.material.color.set(TH.base));mts.forEach(q=>{q.k=q.k||q.c.clone();q.c.copy(q.k).multiply(tc.set(TH.base));q.m.color.copy(q.c)});hide.color.set(TH.hide);hide2.color.set(TH.hide2);steel.color.set(TH.steel);document.documentElement.style.setProperty('--ptr',TH.ptr);glow=0}
-function reset(){setKind(kind);if(B&&B.hold)scene.remove(B.hold.q);tossed.forEach(a=>scene.remove(a.q));tossed=[];cmb=cmbT=best=rages=idleT=0;$('#cmb').className='';B={x:0,z:0,y:0,vy:0,vx:0,vz:0,ry:0,ph:0,step:0,hit:0,ram:0,sit:0,rollT:0,stuck:0,rage:0,mad:0,big:1,hold:null,atk:'',next:'',at:0,done:false,combo:0,last:-9,spin:0,roar:0,sc:1.05};shake=slow=count=0;charge=-1;$('#roar').style.setProperty('--p',0);
+function reset(){setKind(kind);if(B&&B.hold)scene.remove(B.hold.q);tossed.forEach(a=>scene.remove(a.q));tossed=[];cmb=cmbT=best=rages=idleT=0;still=0;finTxt='';$('#cmb').className='';B={x:0,z:0,y:0,vy:0,vx:0,vz:0,ry:0,ph:0,step:0,hit:0,ram:0,sit:0,rollT:0,stuck:0,rage:0,mad:0,big:1,hold:null,atk:'',next:'',at:0,done:false,combo:0,last:-9,spin:0,roar:0,sc:1.05};shake=slow=count=0;charge=-1;$('#roar').style.setProperty('--p',0);
   waves.forEach(w=>scene.remove(w.m));waves=[];glyphs.forEach(g=>scene.remove(g.m));glyphs=[];ds.forEach((d,i)=>{d.live=0;dummy.scale.setScalar(0);dummy.updateMatrix();deb.setMatrixAt(i,dummy.matrix)});rub.forEach(m=>m.count=0);rubA.i=rubB.i=0;pile.fill(0);lite.count=0;ls.length=0;later=[];freeze=0;slashes.forEach(q=>scene.remove(q.g));slashes=[];fb.forEach(f=>f.t=9);nite=playT=0;power=1;hurt.length=0;slabs.forEach(q=>scene.remove(q.q));slabs=[];stars.forEach(q=>scene.remove(q.s));stars=[];anims.length=0;
   crest.concat(crestP,crestB).forEach(m=>m.color.set('#8c8c90'));applyTheme();skyTo.copy(PAPER);sky.copy(PAPER);disc.material.color.set(TH.disc);$('#num').textContent=0;paintGround();makeCity();makeTowers()}
 function tip(s,d=4){const e=$('#tip');e.textContent=s;e.style.opacity=s?1:0;tipT=d}
@@ -678,7 +705,16 @@ function goMad(){
   shoutSound(.85);kick(.5);shake=1.1;glow=1;pop('暴怒！',190);after(.75,()=>callout('m'));wave(B.x,B.z,15,34,pickHot('#ff5a1f'),1,2);crack(B.x,B.z,9);dust(B.x,B.z,12,5);
   if(!seen.mad){seen.mad=1;after(1.1,()=>tip('10 秒內，什麼都一下就爛',2.6))}
 }
-function mood(dt,raw){
+const touchy=matchMedia('(pointer:coarse)').matches;$('#mv span').textContent=touchy?'左手按住，拖著走':'移動（方向鍵也可以）';
+let walked=0,still=0,finTxt='';
+function guide(raw){
+  const go=(Math.hypot(stick.dx,stick.dy)>.3||['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].some(k=>keys[k]));
+  if(go){walked+=raw;still=0}else still+=raw;
+  $('#mv').classList.toggle('on',mode=='play'&&stick.id===null&&!go&&(walked<1.2||still>9));
+  const last=mode=='last',p=charge>=0?charge/1.3:0,a=!last?'':charge<0?(finTxt||'最後一口氣'):p<.62?'不要放開':'夠了！',b=!last?'':charge<0?(touchy?'長按大吼':'長按空白鍵'):p<.62?'繼續按…':'放開！！';
+  const f=$('#fin');f.hidden=!last;$('#hud').classList.toggle('last',last);if(last&&f.dataset.t!==a+b){f.dataset.t=a+b;f.firstElementChild.textContent=a;f.lastElementChild.textContent=b;f.classList.toggle('now',p>=.62)}
+}
+function mood(dt,raw){guide(raw);
   if(cmbT>0){cmbT-=dt;if(cmbT<=0){cmb=0;$('#cmb').className=''}}
   if(B.mad>0){B.mad-=dt;B.rage=Math.max(0,B.mad/10);glow=Math.max(glow,.16+Math.sin(time*9)*.05);if(R()<dt*16)burst(B.x,5,B.z,1,5,['#ff5a1f','#ffb52e'],.24);if(B.mad<=0){B.mad=0;B.rage=0;dust(B.x,B.z,8,4);noise(.3,700,.6)}}
   else if(cmbT<=0)B.rage=Math.max(0,B.rage-dt*.012);
@@ -747,14 +783,14 @@ function hitTower(t,n,dir=unit(t.x-B.x,t.z-B.z)){
     for(const c of[crest,crestP,crestB]){c[t.n].color.set(t.col);c[5].color.set(t.col)}B.sc+=.06;shake=1.1;slow=calmMotion?0:.55;
     const left=towers.filter(q=>q.alive).length;
     if(left)after(1.3,()=>mode=='play'&&tip(`踩平了！還剩 ${left} 棟`,2.4));
-    else{mode='last';tip('最後一口氣，長按大吼',999)}
+    else{mode='last';tip('');finTxt=''}
   }
 }
 const poke=()=>{idleT=0};
 function roarStart(){if((mode!='play'&&mode!='last')||charge>=0||B.rollT>0||B.atk||B.hold)return;charge=0;$('#roar').classList.add('hit');chargeSound(true)}
 function roarEnd(){
   if(charge<0)return;const p=clamp(charge/1.3,.18,1);charge=-1;$('#roar').classList.remove('hit');chargeSound(false);$('#roar').style.setProperty('--p',0);
-  if(mode=='last'&&p<.6){tip('再按久一點，用力喊',999);return}
+  if(mode=='last'&&p<.6){finTxt='太快放開了，再按久一點';return}
   if(mode=='last'){mode='hush';tip('');$('#hud').hidden=true;shake=0;power=0;B.mad=0;B.rage=0;cmbT=0;things.forEach(o=>{if(o.alive){o.lit=0;light(o,TH.ink)}});thud(1,60);noise(.35,900,.35);setTimeout(()=>$('#dark').style.opacity=1,330);setTimeout(finale,800);return}
   const last=false,s=$('#shout');s.className='';s.textContent=p>.6?'啊！':'啊';
   s.style.fontSize=Math.max(80,Math.min(innerHeight*.5,innerWidth*.92/s.textContent.length)*(.45+p*.5))+'px';void s.offsetWidth;s.className='on';if(calmMotion){s.style.opacity=1;setTimeout(()=>s.style.opacity=0,900)}
@@ -842,7 +878,7 @@ function finish(){say('');
 }
 function play(){audio();$('#start').hidden=true;$('#calm').hidden=true;$('#hud').hidden=false;$('#shout').className='';
   const u=$('#list');u.textContent='';items.forEach(i=>{const l=document.createElement('li');l.textContent=i.t||'說不出來的煩';u.append(l)});
-  reset();mode='play';layout();tip('');if(!seen.go){seen.go=1;tip(matchMedia('(pointer:coarse)').matches?'左手拖著走，右手出招':'WASD 或方向鍵走，右手出招',4);after(9,()=>mode=='play'&&tip(kind=='bear'?'「抓來丟」會自動瞄準煩惱大樓':'左右連打三下是重擊',2.8));after(17,()=>mode=='play'&&tip('圓形瓦斯槽會爆炸，去撞它',2.6))}}
+  reset();mode='play';layout();tip('');if(!seen.go){seen.go=1;tip(matchMedia('(pointer:coarse)').matches?'右手按鈕出招':'右手 J K L I 出招，按鍵寫在右下角',4.5);after(9,()=>mode=='play'&&tip(kind=='bear'?'「抓來丟」會自動瞄準煩惱大樓':'左右連打三下是重擊',2.8));after(17,()=>mode=='play'&&tip('圓形瓦斯槽會爆炸，去撞它',2.6))}}
 
 /* ---------- 開始畫面 ---------- */
 let tt;
